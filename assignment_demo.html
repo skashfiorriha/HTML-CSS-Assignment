@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My HTML Assignment — Interactive Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital@0;1&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f4f0e8;
+      --surface: #fffdf7;
+      --card: #ffffff;
+      --ink: #1a1510;
+      --muted: #7a7060;
+      --accent: #c0392b;
+      --accent2: #2c6e8a;
+      --accent3: #2a7a4b;
+      --accent4: #b8860b;
+      --border: rgba(26,21,16,0.12);
+      --font-head: 'Syne', sans-serif;
+      --font-mono: 'Space Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-head);
+      overflow-x: hidden;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 40px;
+      position: relative;
+      background:
+        repeating-linear-gradient(0deg, transparent, transparent 39px, rgba(26,21,16,0.06) 39px, rgba(26,21,16,0.06) 40px),
+        repeating-linear-gradient(90deg, transparent, transparent 39px, rgba(26,21,16,0.06) 39px, rgba(26,21,16,0.06) 40px),
+        var(--bg);
+    }
+
+    .hero-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 6px 18px;
+      border-radius: 2px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 32px;
+      animation: pop 0.6s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+
+    .hero-title {
+      font-size: clamp(52px, 10vw, 110px);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.8s 0.1s ease both;
+    }
+
+    .hero-title span { color: var(--accent); }
+
+    .hero-sub {
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.6;
+      animation: fadeUp 0.8s 0.25s ease both;
+    }
+
+    .hero-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      margin-top: 48px;
+      animation: fadeUp 0.8s 0.4s ease both;
+    }
+
+    .hero-nav a {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: var(--ink);
+      text-decoration: none;
+      border: 1px solid var(--border);
+      padding: 10px 22px;
+      border-radius: 2px;
+      background: var(--card);
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-nav a:hover { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+    .hero-nav a.primary { background: var(--accent); color: white; border-color: var(--accent); }
+    .hero-nav a.primary:hover { background: #9b2c1e; }
+
+    .scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 2px;
+      animation: bounce 2s 1s infinite;
+    }
+
+    /* ── SECTION WRAPPER ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 100px 40px;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      line-height: 1.05;
+      margin-bottom: 48px;
+    }
+
+    /* ── TAG EXPLORER ── */
+    #tags { background: var(--surface); }
+
+    .tags-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 2px;
+    }
+
+    .tag-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 28px;
+      cursor: pointer;
+      transition: all 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tag-card::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 3px;
+      background: var(--accent);
+      transform: scaleY(0);
+      transition: transform 0.25s;
+      transform-origin: bottom;
+    }
+
+    .tag-card:hover { background: var(--bg); }
+    .tag-card:hover::before { transform: scaleY(1); }
+    .tag-card.active { background: var(--ink); color: var(--bg); }
+    .tag-card.active::before { transform: scaleY(1); background: var(--accent); }
+
+    .tag-name {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 400;
+      margin-bottom: 8px;
+      color: var(--accent);
+    }
+
+    .tag-card.active .tag-name { color: #ff8a7a; }
+
+    .tag-desc {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .tag-card.active .tag-desc { color: rgba(244,240,232,0.7); }
+
+    .tag-preview-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      padding: 32px;
+      margin-top: 2px;
+      min-height: 200px;
+      display: none;
+    }
+
+    .tag-preview-box.visible { display: block; }
+
+    .preview-title {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+
+    .code-snippet {
+      background: var(--ink);
+      color: #f0e8d0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 20px;
+      border-radius: 2px;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin-bottom: 20px;
+    }
+
+    .code-snippet .tag-c { color: #ff8a7a; }
+    .code-snippet .attr-c { color: #90c4e8; }
+    .code-snippet .val-c { color: #a8d8a8; }
+    .code-snippet .text-c { color: #f0e8d0; }
+    .code-snippet .comment-c { color: #887060; font-style: italic; }
+
+    /* ── LIVE DEMO AREA ── */
+    .live-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--accent3);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .live-output {
+      border: 1px dashed var(--border);
+      padding: 20px;
+      border-radius: 2px;
+      background: var(--bg);
+    }
+
+    /* Demo: headings */
+    .demo-h1 { font-size: 28px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+    .demo-h2 { font-size: 22px; font-weight: 700; color: var(--accent2); line-height: 1.2; }
+    .demo-h3 { font-size: 18px; font-weight: 600; color: var(--accent3); }
+    .demo-h4 { font-size: 15px; font-weight: 600; color: var(--accent4); }
+    .demo-h5 { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .demo-h6 { font-size: 12px; font-weight: 600; color: #aaa; }
+
+    /* Demo: table */
+    .demo-table { border-collapse: collapse; width: 100%; font-size: 14px; }
+    .demo-table th { background: var(--ink); color: var(--bg); padding: 10px 14px; text-align: left; font-size: 12px; letter-spacing: 1px; }
+    .demo-table td { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+    .demo-table tr:last-child td { border-bottom: none; }
+
+    /* Demo: img */
+    .demo-img { width: 180px; height: 120px; object-fit: cover; border: 2px solid var(--border); display: block; }
+
+    /* Demo: marquee */
+    .demo-marquee { background: var(--ink); color: var(--bg); padding: 10px 16px; font-family: var(--font-mono); font-size: 13px; }
+
+    /* ── CSS EXPLAINER ── */
+    #css-section { background: var(--ink); color: var(--bg); }
+    #css-section .section-title { color: var(--bg); }
+    #css-section .section-label { color: #ff8a7a; }
+
+    .css-methods {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .css-method-card {
+      border: 1px solid rgba(244,240,232,0.15);
+      padding: 28px;
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .css-method-card .num {
+      font-family: var(--font-mono);
+      font-size: 48px;
+      color: rgba(255,255,255,0.06);
+      position: absolute;
+      top: 16px; right: 20px;
+      line-height: 1;
+      font-weight: 800;
+    }
+
+    .css-method-card h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: #ff8a7a;
+    }
+
+    .css-method-card p {
+      font-size: 14px;
+      color: rgba(244,240,232,0.65);
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .code-mini {
+      background: rgba(255,255,255,0.05);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #a8d8a8;
+      padding: 14px 16px;
+      border-radius: 2px;
+      line-height: 1.7;
+      white-space: pre;
+      overflow-x: auto;
+    }
+
+    /* ── STATIC VS DYNAMIC ── */
+    #compare { background: var(--surface); }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 640px) { .compare-grid { grid-template-columns: 1fr; } }
+
+    .compare-col {
+      padding: 36px;
+    }
+
+    .compare-col:first-child { border-right: 1px solid var(--border); }
+
+    .compare-col h3 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .compare-col .col-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      letter-spacing: 1px;
+    }
+
+    .compare-list { list-style: none; }
+    .compare-list li {
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .compare-list li:last-child { border-bottom: none; }
+
+    .ci { flex-shrink: 0; width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; margin-top: 1px; }
+    .ci.yes { background: #d4edda; color: #1a6b35; }
+    .ci.no  { background: #fde; color: #9b2c1e; }
+    .ci.mid { background: #fff3cd; color: #856404; }
+
+    .compare-example {
+      margin-top: 24px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 2px;
+    }
+
+    .compare-example .ex-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .compare-example .ex-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ex-tag {
+      font-size: 12px;
+      padding: 4px 12px;
+      border-radius: 2px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+    }
+
+    /* ── FLYER PREVIEW ── */
+    #flyer-section { background: var(--bg); }
+
+    .flyer-frame {
+      border: 1px solid var(--border);
+      overflow: hidden;
+      border-radius: 2px;
+      box-shadow: 8px 8px 0 rgba(26,21,16,0.08);
+    }
+
+    .flyer-bar {
+      background: var(--ink);
+      padding: 10px 16px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .dot-r { background: #c0392b; }
+    .dot-y { background: #f0ad00; }
+    .dot-g { background: #27ae60; }
+
+    .flyer-inner { background: #0a0a12; padding: 60px 48px; }
+
+    .flyer-marquee {
+      background: linear-gradient(90deg, #e040fb, #00e5ff);
+      color: #0a0a12;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      margin-bottom: 48px;
+    }
+
+    .flyer-marquee-text {
+      display: inline-block;
+      animation: marqueeScroll 12s linear infinite;
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .flyer-title {
+      font-size: clamp(56px, 10vw, 100px);
+      font-weight: 800;
+      line-height: 0.88;
+      background: linear-gradient(135deg, #e040fb 0%, #00e5ff 50%, #ffea00 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .flyer-year {
+      font-size: clamp(20px, 4vw, 40px);
+      color: #555;
+      letter-spacing: 10px;
+      margin-bottom: 16px;
+    }
+
+    .flyer-tagline {
+      font-size: 16px;
+      color: #888;
+      font-style: italic;
+      margin-bottom: 40px;
+    }
+
+    .flyer-divider { height: 1px; background: linear-gradient(90deg, transparent, #e040fb, #00e5ff, transparent); opacity: 0.5; margin-bottom: 40px; }
+
+    .flyer-meta { display: flex; gap: 48px; flex-wrap: wrap; margin-bottom: 40px; }
+
+    .flyer-meta-item .flabel {
+      font-size: 10px;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: #e040fb;
+      margin-bottom: 6px;
+    }
+
+    .flyer-meta-item .fval { font-size: 22px; font-weight: 700; color: #f0eeff; }
+    .flyer-meta-item .fsub { font-size: 12px; color: #666; margin-top: 3px; }
+
+    .flyer-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 40px; }
+    .flyer-table th { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: #e040fb; padding: 10px 14px; text-align: left; border-bottom: 2px solid #e040fb; }
+    .flyer-table td { padding: 14px 14px; color: #d0ccee; border-bottom: 1px solid rgba(144,144,184,0.12); font-size: 13px; }
+
+    .tbadge { font-size: 10px; font-weight: 700; letter-spacing: 1px; padding: 3px 8px; border-radius: 3px; }
+    .tbadge.ai  { background: rgba(224,64,251,0.18); color: #e040fb; }
+    .tbadge.web { background: rgba(0,229,255,0.15); color: #00e5ff; }
+    .tbadge.oss { background: rgba(255,234,0,0.12); color: #ffea00; }
+
+    .flyer-ticket-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 40px; }
+    @media (max-width: 640px) { .flyer-ticket-grid { grid-template-columns: 1fr; } }
+
+    .flyer-ticket {
+      background: #1a1a2e;
+      border: 1px solid rgba(144,144,184,0.15);
+      border-radius: 12px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .flyer-ticket.featured { border-color: #e040fb; background: linear-gradient(160deg, rgba(224,64,251,0.12), #1a1a2e); }
+
+    .fticket-type { font-size: 9px; letter-spacing: 4px; text-transform: uppercase; color: #888; margin-bottom: 12px; }
+    .fticket-price { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, #e040fb, #00e5ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; margin-bottom: 8px; }
+    .fticket-desc { font-size: 11px; color: #666; line-height: 1.5; }
+
+    .flyer-cta {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .flyer-btn {
+      display: inline-block;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      color: #0a0a12;
+      background: linear-gradient(135deg, #e040fb, #00e5ff);
+      padding: 16px 48px;
+      text-decoration: none;
+      border-radius: 4px;
+    }
+
+    .flyer-footer { text-align: center; font-size: 11px; color: #444; letter-spacing: 2px; text-transform: uppercase; padding-top: 16px; border-top: 1px solid rgba(144,144,184,0.1); }
+
+    /* ── FORMATTING ATTR TABLE ── */
+    #formatting { background: var(--card); }
+
+    .attr-table { width: 100%; border-collapse: collapse; }
+    .attr-table thead tr { border-bottom: 2px solid var(--ink); }
+    .attr-table th { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; padding: 12px 16px; text-align: left; color: var(--muted); }
+    .attr-table td { padding: 14px 16px; font-size: 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .attr-table tr:last-child td { border-bottom: none; }
+    .attr-table tr:hover td { background: var(--bg); }
+
+    .attr-name { font-family: var(--font-mono); color: var(--accent); font-size: 14px; }
+    .attr-demo { font-size: 13px; }
+    .attr-demo b { color: var(--accent2); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: scale(0.8); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    /* ── FOOTER ── */
+    .site-footer {
+      background: var(--ink);
+      color: var(--bg);
+      text-align: center;
+      padding: 40px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: 2px;
+      color: rgba(244,240,232,0.4);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════
+     HERO
+════════════════════════════════ -->
+<section class="hero">
+  <div class="hero-badge">HTML Assignment — Interactive Demo</div>
+  <h1 class="hero-title">Web<span>&lt;/Dev&gt;</span><br>101</h1>
+  <p class="hero-sub">A complete walkthrough of HTML tags, CSS styling, and the difference between static and dynamic pages — brought to life.</p>
+  <nav class="hero-nav">
+    <a href="#tags">HTML Tags</a>
+    <a href="#css-section">CSS Methods</a>
+    <a href="#formatting">Formatting</a>
+    <a href="#compare">Static vs Dynamic</a>
+    <a href="#flyer-section" class="primary">🎉 Event Flyer</a>
+  </nav>
+  <div class="scroll-hint">▼ scroll to explore</div>
+</section>
+
+
+<!-- ════════════════════════════════
+     Q1 — TAG EXPLORER
+════════════════════════════════ -->
+<section id="tags">
+  <div class="section">
+    <p class="section-label">Question 1</p>
+    <h2 class="section-title">HTML Tags — click to explore</h2>
+
+    <div class="tags-grid" id="tagGrid">
+
+      <div class="tag-card" onclick="showTag('body')">
+        <div class="tag-name">&lt;body&gt;</div>
+        <div class="tag-desc">The visible container of every webpage. Everything the user sees lives here.</div>
+      </div>
+
+      <div class="tag-card" onclick="showTag('p')">
+        <div class="tag-name">&lt;p&gt;</div>
+        <div class="tag-desc">Defines a paragraph of text. Adds spacing automatically before and after.</div>
+      </div>
+
+      <div class="tag-card" onclick="showTag('headings')">
+        <div class="tag-name">&lt;h1&gt;–&lt;h6&gt;</div>
+        <div class="tag-desc">Six levels of headings from largest (h1) to smallest (h6).</div>
+      </div>
+
+      <div class="tag-card" onclick="showTag('a')">
+        <div class="tag-name">&lt;a&gt;</div>
+        <div class="tag-desc">Anchor tag — creates clickable hyperlinks to other pages or sections.</div>
+      </div>
+
+      <div class="tag-card" onclick="showTag('table')">
+        <div class="tag-name">&lt;table&gt; &lt;tr&gt; &lt;td&gt;</div>
+        <div class="tag-desc">Builds data tables: table container, rows, and data cells.</div>
+      </div>
+
+      <div class="tag-card" onclick="showTag('img')">
+        <div class="tag-name">&lt;img&gt;</div>
+        <div class="tag-desc">Embeds images using src (path) and alt (description) attributes.</div>
+      </div>
+
+      <div class="tag-card" onclick="showTag('marquee')">
+        <div class="tag-name">&lt;marquee&gt;</div>
+        <div class="tag-desc">Creates scrolling text. Deprecated in HTML5 but still widely supported.</div>
+      </div>
+
+    </div>
+
+    <!-- LIVE PREVIEW PANEL -->
+    <div class="tag-preview-box" id="tagPreview">
+      <div class="preview-title" id="previewTitle">Select a tag above to see code + live preview</div>
+      <div id="previewCode"></div>
+      <div class="live-label">▶ Live Output</div>
+      <div class="live-output" id="previewOutput"></div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     Q2 + Q3 — CSS METHODS
+════════════════════════════════ -->
+<section id="css-section">
+  <div class="section">
+    <p class="section-label">Questions 2 & 3</p>
+    <h2 class="section-title">How to add CSS to a webpage</h2>
+
+    <div class="css-methods">
+
+      <div class="css-method-card">
+        <div class="num">1</div>
+        <h3>Inline Style</h3>
+        <p>Add style directly on the HTML element using the <code>style</code> attribute. Highest priority but hard to maintain.</p>
+        <div class="code-mini">&lt;p style="color: red;
+   font-size: 20px;"&gt;
+  Hello world
+&lt;/p&gt;</div>
+      </div>
+
+      <div class="css-method-card">
+        <div class="num">2</div>
+        <h3>Internal &lt;style&gt; block</h3>
+        <p>Write CSS rules inside a <code>&lt;style&gt;</code> tag in the page's <code>&lt;head&gt;</code>. Good for single-page styling.</p>
+        <div class="code-mini">&lt;head&gt;
+  &lt;style&gt;
+    p {
+      color: blue;
+      font-size: 18px;
+    }
+  &lt;/style&gt;
+&lt;/head&gt;</div>
+      </div>
+
+      <div class="css-method-card">
+        <div class="num">3</div>
+        <h3>External CSS File</h3>
+        <p>Link a separate <code>.css</code> file using <code>&lt;link&gt;</code>. Best practice — reuse styles across many pages.</p>
+        <div class="code-mini">&lt;head&gt;
+  &lt;link
+    rel="stylesheet"
+    href="styles.css"
+  &gt;
+&lt;/head&gt;
+
+/* styles.css */
+p { color: green; }</div>
+      </div>
+
+    </div>
+
+    <div style="margin-top: 48px; border: 1px solid rgba(244,240,232,0.12); padding: 32px;">
+      <h3 style="font-size: 22px; margin-bottom: 12px; color: #fff;">What is Cascading Style Sheet (CSS)?</h3>
+      <p style="font-size: 15px; line-height: 1.7; color: rgba(244,240,232,0.65); max-width: 700px;">
+        CSS is the language that controls how HTML elements <em>look</em> — their colors, fonts, spacing, layout, and animations. "Cascading" means styles flow down in priority order: Inline &gt; Internal &gt; External. If two rules conflict, the higher-priority one wins. External CSS keeps your styling separated from your structure, making large projects much easier to maintain.
+      </p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     FORMATTING ATTRIBUTES
+════════════════════════════════ -->
+<section id="formatting">
+  <div class="section">
+    <p class="section-label">Bonus Reference</p>
+    <h2 class="section-title">HTML Formatting Attributes</h2>
+
+    <table class="attr-table">
+      <thead>
+        <tr>
+          <th>Attribute</th>
+          <th>Used On</th>
+          <th>Example Value</th>
+          <th>Visual Effect</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="attr-name">color</span></td>
+          <td>&lt;font&gt;, CSS</td>
+          <td><code>"red"</code> or <code>"#c0392b"</code></td>
+          <td class="attr-demo"><span style="color:#c0392b; font-weight:600;">Red text</span> vs normal</td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">font-size</span></td>
+          <td>&lt;font size&gt;, CSS</td>
+          <td><code>24px</code> / <code>1-7</code></td>
+          <td class="attr-demo"><span style="font-size:22px; font-weight:700;">Big</span> vs <span style="font-size:11px;">small</span></td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">width</span></td>
+          <td>&lt;img&gt;, &lt;table&gt;, &lt;td&gt;</td>
+          <td><code>200</code> or <code>"50%"</code></td>
+          <td class="attr-demo">Controls element width in pixels or percent</td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">height</span></td>
+          <td>&lt;img&gt;, &lt;table&gt;</td>
+          <td><code>150</code></td>
+          <td class="attr-demo">Controls element height in pixels</td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">bgcolor</span></td>
+          <td>&lt;body&gt;, &lt;table&gt;, &lt;td&gt;</td>
+          <td><code>"#f0f8ff"</code></td>
+          <td class="attr-demo" style="background:#f0f8ff; padding:6px 12px; border-radius:2px;">Background colour applied</td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">align</span></td>
+          <td>&lt;p&gt;, &lt;td&gt;, &lt;h1&gt;</td>
+          <td><code>"center"</code></td>
+          <td class="attr-demo" style="text-align:center;"><b>Centered text</b></td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">border</span></td>
+          <td>&lt;table&gt;, &lt;img&gt;</td>
+          <td><code>1</code></td>
+          <td class="attr-demo"><span style="border:2px solid #2c6e8a; padding:4px 10px; font-size:13px;">Visible border</span></td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">href</span></td>
+          <td>&lt;a&gt;</td>
+          <td><code>"https://..."</code></td>
+          <td class="attr-demo"><a href="#" style="color:#2c6e8a;">Clickable link</a></td>
+        </tr>
+        <tr>
+          <td><span class="attr-name">src / alt</span></td>
+          <td>&lt;img&gt;</td>
+          <td><code>"photo.jpg"</code></td>
+          <td class="attr-demo">Image path + accessibility description</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     Q5 — STATIC VS DYNAMIC
+════════════════════════════════ -->
+<section id="compare">
+  <div class="section">
+    <p class="section-label">Question 5</p>
+    <h2 class="section-title">Static vs Dynamic webpages</h2>
+
+    <div class="compare-grid">
+
+      <div class="compare-col">
+        <h3>Static</h3>
+        <div class="col-sub">Pure HTML + CSS</div>
+        <ul class="compare-list">
+          <li><span class="ci yes">✓</span>Same content for every visitor</li>
+          <li><span class="ci yes">✓</span>Very fast — no server processing</li>
+          <li><span class="ci yes">✓</span>Cheap/free to host</li>
+          <li><span class="ci yes">✓</span>Simple to build and deploy</li>
+          <li><span class="ci no">✗</span>Cannot personalize per user</li>
+          <li><span class="ci no">✗</span>Manual updates required</li>
+          <li><span class="ci no">✗</span>No database or login</li>
+        </ul>
+        <div class="compare-example">
+          <div class="ex-label">Examples</div>
+          <div class="ex-items">
+            <span class="ex-tag">Portfolio</span>
+            <span class="ex-tag">Event flyer</span>
+            <span class="ex-tag">Documentation</span>
+            <span class="ex-tag">Landing page</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-col">
+        <h3>Dynamic</h3>
+        <div class="col-sub">HTML + Server + Database</div>
+        <ul class="compare-list">
+          <li><span class="ci yes">✓</span>Personalised content per user</li>
+          <li><span class="ci yes">✓</span>Real-time data from a database</li>
+          <li><span class="ci yes">✓</span>User login, cart, history</li>
+          <li><span class="ci yes">✓</span>Content updates automatically</li>
+          <li><span class="ci no">✗</span>Slower — server must compute</li>
+          <li><span class="ci mid">~</span>More complex to build</li>
+          <li><span class="ci mid">~</span>Higher hosting costs</li>
+        </ul>
+        <div class="compare-example">
+          <div class="ex-label">Examples</div>
+          <div class="ex-items">
+            <span class="ex-tag">Facebook</span>
+            <span class="ex-tag">Amazon</span>
+            <span class="ex-tag">Gmail</span>
+            <span class="ex-tag">Online banking</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <p style="margin-top: 24px; font-size: 15px; color: var(--muted); line-height: 1.7;">
+      <strong style="color:var(--ink);">This page you're looking at?</strong> It's a static webpage — pure HTML and CSS, same for everyone, no server needed. Your <em>online bank account</em> showing YOUR balance is dynamic — computed fresh every time from a database.
+    </p>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════
+     Q4 — EVENT FLYER
+════════════════════════════════ -->
+<section id="flyer-section">
+  <div class="section">
+    <p class="section-label">Question 4 — HTML + CSS Event Flyer</p>
+    <h2 class="section-title">TechFest 2025</h2>
+
+    <div class="flyer-frame">
+      <div class="flyer-bar">
+        <div class="dot dot-r"></div>
+        <div class="dot dot-y"></div>
+        <div class="dot dot-g"></div>
+        <span style="font-family:var(--font-mono); font-size:11px; color:#888; margin-left:8px;">event_flyer.html</span>
+      </div>
+
+      <div class="flyer-inner">
+
+        <!-- MARQUEE -->
+        <div class="flyer-marquee">
+          <span class="flyer-marquee-text">
+            🚀 EARLY BIRD TICKETS — Save 40% before June 30 &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; 🎤 Keynote announcements next week &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; 🏆 Hackathon prize pool: $10,000 &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+            🚀 EARLY BIRD TICKETS — Save 40% before June 30 &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; 🎤 Keynote announcements next week &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp; 🏆 Hackathon prize pool: $10,000 &nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;
+          </span>
+        </div>
+
+        <!-- TITLE -->
+        <div class="flyer-title">TechFest</div>
+        <div class="flyer-year">2 0 2 5</div>
+        <div class="flyer-tagline">Where ideas collide, makers unite, and the future is built.</div>
+
+        <div class="flyer-divider"></div>
+
+        <!-- META -->
+        <div class="flyer-meta">
+          <div class="flyer-meta-item">
+            <div class="flabel">Date</div>
+            <div class="fval">NOV 14–16</div>
+            <div class="fsub">Friday–Sunday</div>
+          </div>
+          <div class="flyer-meta-item">
+            <div class="flabel">Venue</div>
+            <div class="fval">Javits Center</div>
+            <div class="fsub">New York, NY</div>
+          </div>
+          <div class="flyer-meta-item">
+            <div class="flabel">Sessions</div>
+            <div class="fval">60+</div>
+            <div class="fsub">Talks & workshops</div>
+          </div>
+        </div>
+
+        <div class="flyer-divider"></div>
+
+        <!-- TABLE -->
+        <table class="flyer-table">
+          <thead>
+            <tr><th>Time</th><th>Session</th><th>Track</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>09:00</td><td>Opening Keynote: The Next Decade of AI</td><td><span class="tbadge ai">AI</span></td></tr>
+            <tr><td>11:00</td><td>Building Real-Time Apps with WebSockets</td><td><span class="tbadge web">Web</span></td></tr>
+            <tr><td>13:30</td><td>Ethical AI: Bias, Fairness & Accountability</td><td><span class="tbadge ai">AI</span></td></tr>
+            <tr><td>15:00</td><td>Open Source Lightning Talks</td><td><span class="tbadge oss">Open</span></td></tr>
+          </tbody>
+        </table>
+
+        <!-- TICKETS -->
+        <div class="flyer-ticket-grid">
+          <div class="flyer-ticket">
+            <div class="fticket-type">Early Bird</div>
+            <div class="fticket-price">$149</div>
+            <div class="fticket-desc">General admission · All keynotes</div>
+          </div>
+          <div class="flyer-ticket featured">
+            <div class="fticket-type">Standard</div>
+            <div class="fticket-price">$249</div>
+            <div class="fticket-desc">All sessions + workshops · T-shirt</div>
+          </div>
+          <div class="flyer-ticket">
+            <div class="fticket-type">VIP</div>
+            <div class="fticket-price">$499</div>
+            <div class="fticket-desc">Speaker meet & greet · Lounge access</div>
+          </div>
+        </div>
+
+        <!-- CTA -->
+        <div class="flyer-cta">
+          <a href="#" class="flyer-btn">REGISTER NOW</a>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="flyer-footer">
+          © 2025 TechFest · New York City · hello@techfest2025.com
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<footer class="site-footer">
+  HTML Assignment Demo · Built with HTML & CSS only
+</footer>
+
+
+<script>
+const tagData = {
+  body: {
+    title: '&lt;body&gt; — The visible page container',
+    code: `<span class="tag-c">&lt;html&gt;</span>
+  <span class="tag-c">&lt;head&gt;</span>
+    <span class="tag-c">&lt;title&gt;</span><span class="text-c">My Page</span><span class="tag-c">&lt;/title&gt;</span>
+  <span class="tag-c">&lt;/head&gt;</span>
+  <span class="tag-c">&lt;body&gt;</span>  <span class="comment-c">&lt;!-- Everything visible goes here --&gt;</span>
+    <span class="tag-c">&lt;h1&gt;</span><span class="text-c">Hello World!</span><span class="tag-c">&lt;/h1&gt;</span>
+    <span class="tag-c">&lt;p&gt;</span><span class="text-c">This is my first webpage.</span><span class="tag-c">&lt;/p&gt;</span>
+  <span class="tag-c">&lt;/body&gt;</span>
+<span class="tag-c">&lt;/html&gt;</span>`,
+    output: `<h1 style="font-size:28px;font-weight:800;margin:0 0 8px;">Hello World!</h1><p style="font-size:15px;color:#555;">This is my first webpage.</p>`
+  },
+  p: {
+    title: '&lt;p&gt; — Paragraph tag',
+    code: `<span class="tag-c">&lt;p&gt;</span><span class="text-c">This is the first paragraph. Each paragraph
+gets its own block with spacing around it.</span><span class="tag-c">&lt;/p&gt;</span>
+
+<span class="tag-c">&lt;p&gt;</span><span class="text-c">This is the second paragraph. Notice how
+the browser adds space between paragraphs.</span><span class="tag-c">&lt;/p&gt;</span>`,
+    output: `<p style="font-size:15px;line-height:1.7;margin:0 0 14px;color:#333;">This is the first paragraph. Each paragraph gets its own block with spacing around it.</p><p style="font-size:15px;line-height:1.7;margin:0;color:#333;">This is the second paragraph. Notice how the browser adds space between paragraphs.</p>`
+  },
+  headings: {
+    title: '&lt;h1&gt; to &lt;h6&gt; — Six heading levels',
+    code: `<span class="tag-c">&lt;h1&gt;</span><span class="text-c">H1 — Largest Heading</span><span class="tag-c">&lt;/h1&gt;</span>
+<span class="tag-c">&lt;h2&gt;</span><span class="text-c">H2 — Second Level</span><span class="tag-c">&lt;/h2&gt;</span>
+<span class="tag-c">&lt;h3&gt;</span><span class="text-c">H3 — Third Level</span><span class="tag-c">&lt;/h3&gt;</span>
+<span class="tag-c">&lt;h4&gt;</span><span class="text-c">H4 — Fourth Level</span><span class="tag-c">&lt;/h4&gt;</span>
+<span class="tag-c">&lt;h5&gt;</span><span class="text-c">H5 — Fifth Level</span><span class="tag-c">&lt;/h5&gt;</span>
+<span class="tag-c">&lt;h6&gt;</span><span class="text-c">H6 — Smallest</span><span class="tag-c">&lt;/h6&gt;</span>`,
+    output: `<div class="demo-h1">H1 — Largest Heading</div><div class="demo-h2">H2 — Second Level</div><div class="demo-h3">H3 — Third Level</div><div class="demo-h4">H4 — Fourth Level</div><div class="demo-h5">H5 — Fifth Level</div><div class="demo-h6">H6 — Smallest</div>`
+  },
+  a: {
+    title: '&lt;a&gt; — Anchor (hyperlink) tag',
+    code: `<span class="comment-c">&lt;!-- Opens in same tab --&gt;</span>
+<span class="tag-c">&lt;a</span> <span class="attr-c">href</span>=<span class="val-c">"https://wikipedia.org"</span><span class="tag-c">&gt;</span><span class="text-c">Visit Wikipedia</span><span class="tag-c">&lt;/a&gt;</span>
+
+<span class="comment-c">&lt;!-- Opens in new tab --&gt;</span>
+<span class="tag-c">&lt;a</span> <span class="attr-c">href</span>=<span class="val-c">"https://google.com"</span>
+   <span class="attr-c">target</span>=<span class="val-c">"_blank"</span><span class="tag-c">&gt;</span><span class="text-c">Open Google</span><span class="tag-c">&lt;/a&gt;</span>
+
+<span class="comment-c">&lt;!-- Email link --&gt;</span>
+<span class="tag-c">&lt;a</span> <span class="attr-c">href</span>=<span class="val-c">"mailto:hi@example.com"</span><span class="tag-c">&gt;</span><span class="text-c">Send Email</span><span class="tag-c">&lt;/a&gt;</span>`,
+    output: `<p style="display:flex;flex-direction:column;gap:12px;"><a href="https://wikipedia.org" style="color:#2c6e8a;font-size:15px;">Visit Wikipedia</a><a href="https://google.com" target="_blank" style="color:#2c6e8a;font-size:15px;">Open Google (new tab ↗)</a><a href="mailto:hi@example.com" style="color:#2c6e8a;font-size:15px;">Send Email</a></p>`
+  },
+  table: {
+    title: '&lt;table&gt; &lt;tr&gt; &lt;td&gt; — Data tables',
+    code: `<span class="tag-c">&lt;table</span> <span class="attr-c">border</span>=<span class="val-c">"1"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;tr&gt;</span>
+    <span class="tag-c">&lt;th&gt;</span><span class="text-c">Name</span><span class="tag-c">&lt;/th&gt;</span>  <span class="comment-c">&lt;!-- Header cell --&gt;</span>
+    <span class="tag-c">&lt;th&gt;</span><span class="text-c">Grade</span><span class="tag-c">&lt;/th&gt;</span>
+  <span class="tag-c">&lt;/tr&gt;</span>
+  <span class="tag-c">&lt;tr&gt;</span>
+    <span class="tag-c">&lt;td&gt;</span><span class="text-c">Alice</span><span class="tag-c">&lt;/td&gt;</span>  <span class="comment-c">&lt;!-- Data cell --&gt;</span>
+    <span class="tag-c">&lt;td&gt;</span><span class="text-c">A+</span><span class="tag-c">&lt;/td&gt;</span>
+  <span class="tag-c">&lt;/tr&gt;</span>
+  <span class="tag-c">&lt;tr&gt;</span>
+    <span class="tag-c">&lt;td&gt;</span><span class="text-c">Bob</span><span class="tag-c">&lt;/td&gt;</span>
+    <span class="tag-c">&lt;td&gt;</span><span class="text-c">B</span><span class="tag-c">&lt;/td&gt;</span>
+  <span class="tag-c">&lt;/tr&gt;</span>
+<span class="tag-c">&lt;/table&gt;</span>`,
+    output: `<table class="demo-table"><tr><th>Name</th><th>Grade</th></tr><tr><td>Alice</td><td>A+</td></tr><tr><td>Bob</td><td>B</td></tr></table>`
+  },
+  img: {
+    title: '&lt;img&gt; — Image tag',
+    code: `<span class="comment-c">&lt;!-- Basic image --&gt;</span>
+<span class="tag-c">&lt;img</span>
+  <span class="attr-c">src</span>=<span class="val-c">"https://placecats.com/300/200"</span>
+  <span class="attr-c">alt</span>=<span class="val-c">"A cute cat"</span>
+  <span class="attr-c">width</span>=<span class="val-c">"200"</span>
+  <span class="attr-c">height</span>=<span class="val-c">"140"</span>
+<span class="tag-c">&gt;</span>`,
+    output: `<img src="https://placecats.com/300/200" alt="A cute cat" class="demo-img" width="200" height="140"><p style="font-size:12px;color:#888;margin-top:8px;font-family:monospace;">src · alt · width · height attributes shown</p>`
+  },
+  marquee: {
+    title: '&lt;marquee&gt; — Scrolling text',
+    code: `<span class="comment-c">&lt;!-- Left scroll (default) --&gt;</span>
+<span class="tag-c">&lt;marquee</span> <span class="attr-c">behavior</span>=<span class="val-c">"scroll"</span> <span class="attr-c">direction</span>=<span class="val-c">"left"</span><span class="tag-c">&gt;</span>
+  <span class="text-c">📢 Scrolling announcement text here!</span>
+<span class="tag-c">&lt;/marquee&gt;</span>
+
+<span class="comment-c">&lt;!-- Bounce effect --&gt;</span>
+<span class="tag-c">&lt;marquee</span> <span class="attr-c">behavior</span>=<span class="val-c">"alternate"</span><span class="tag-c">&gt;</span>
+  <span class="text-c">⬅ Bouncing text ➡</span>
+<span class="tag-c">&lt;/marquee&gt;</span>`,
+    output: `<div style="margin-bottom:12px;"><marquee behavior="scroll" direction="left" class="demo-marquee">📢 Scrolling announcement text here!</marquee></div><div><marquee behavior="alternate" class="demo-marquee">⬅ Bouncing text ➡</marquee></div>`
+  }
+};
+
+let activeCard = null;
+
+function showTag(id) {
+  const data = tagData[id];
+  const preview = document.getElementById('tagPreview');
+  const cards = document.querySelectorAll('.tag-card');
+
+  cards.forEach(c => c.classList.remove('active'));
+  const clicked = event.currentTarget;
+  clicked.classList.add('active');
+
+  document.getElementById('previewTitle').innerHTML = data.title;
+  document.getElementById('previewCode').innerHTML = `<div class="code-snippet">${data.code}</div>`;
+  document.getElementById('previewOutput').innerHTML = data.output;
+  preview.classList.add('visible');
+  preview.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+</script>
+
+</body>
+</html>
